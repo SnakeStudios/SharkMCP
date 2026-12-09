@@ -24,6 +24,7 @@ const DEFAULT_PROJECT = "53nq5IOG";
 const FABRIC_API_PROJECT = "P7dR8mSH";
 const REPO = "https://github.com/SnakeStudios/SharkMCP";
 const USER_AGENT = "SharkMCP-publisher/1.0 (Snake Studios; https://github.com/SnakeStudios/SharkMCP)";
+const PROJECT_TITLE = "SharkMCP";
 const PROJECT_DESCRIPTION = "A Fabric client mod that gives an AI eyes and hands in Minecraft through a localhost-only MCP server.";
 
 function option(name) {
@@ -147,6 +148,7 @@ async function syncProjectPage(token) {
 		method: "PATCH",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({
+			title: PROJECT_TITLE,
 			description: PROJECT_DESCRIPTION,
 			body,
 			categories: ["utility"],
