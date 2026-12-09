@@ -1,7 +1,5 @@
 # SharkMCP
 
-<img src="https://github.com/SnakeStudios/SharkMCP/raw/main/modrinth.png" width="192" alt="SharkMCP">
-
 SharkMCP is a Fabric client mod that gives an AI eyes and hands in Minecraft.
 It runs a small MCP server on `127.0.0.1:8765` and exposes the client as tools:
 where the player is, what they can see, what they carry, and what they can do.
