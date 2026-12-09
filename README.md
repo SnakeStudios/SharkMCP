@@ -118,7 +118,7 @@ node scripts/publish-modrinth.mjs --dry-run   # show what would be uploaded
 node scripts/publish-modrinth.mjs --sync-project
 ```
 
-`--sync-project` also updates the Modrinth project page from this README.
+`--sync-project` updates the Modrinth project page from `MODRINTH.md`.
 GitHub Actions runs the upload on every push to `main` and on `v*` tags; the
 token is stored in the `MODRINTH_TOKEN` repository secret.
 

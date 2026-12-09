@@ -24,6 +24,7 @@ const DEFAULT_PROJECT = "53nq5IOG";
 const FABRIC_API_PROJECT = "P7dR8mSH";
 const REPO = "https://github.com/SnakeStudios/SharkMCP";
 const USER_AGENT = "SharkMCP-publisher/1.0 (Snake Studios; https://github.com/SnakeStudios/SharkMCP)";
+const PROJECT_DESCRIPTION = "A Fabric client mod that gives an AI eyes and hands in Minecraft through a localhost-only MCP server.";
 
 function option(name) {
 	const index = process.argv.indexOf(name);
@@ -131,13 +132,14 @@ function payload(project, modVersion, minecraftVersion) {
 }
 
 async function syncProjectPage(token) {
-	const readme = await readFile(resolve("README.md"), "utf8");
-	const body = readme
+	const source = existsSync(resolve("MODRINTH.md")) ? "MODRINTH.md" : "README.md";
+	const text = await readFile(resolve(source), "utf8");
+	const body = text
 		.replaceAll('src="modrinth.png"', `src="${REPO}/raw/main/modrinth.png"`)
 		.replaceAll("](LICENSE)", `](${REPO}/blob/main/LICENSE)`);
 
 	if (dryRun) {
-		console.log("would sync the Modrinth project page from README.md");
+		console.log(`would sync the Modrinth project page from ${source}`);
 		return;
 	}
 
@@ -145,6 +147,7 @@ async function syncProjectPage(token) {
 		method: "PATCH",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({
+			description: PROJECT_DESCRIPTION,
 			body,
 			categories: ["utility"],
 			additional_categories: [],
@@ -155,7 +158,7 @@ async function syncProjectPage(token) {
 	if (!result.response.ok) {
 		throw new Error(`Could not update the Modrinth project: HTTP ${result.response.status} ${result.text}`);
 	}
-	console.log("synced the Modrinth project page from README.md");
+	console.log(`synced the Modrinth project page from ${source}`);
 }
 
 async function main() {
