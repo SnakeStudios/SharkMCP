@@ -41,19 +41,44 @@ SharkMCP listening on http://127.0.0.1:8765/mcp
 The server speaks JSON-RPC over POST at `http://127.0.0.1:8765/mcp`, with no
 SSE and no OAuth. Keep the port private; it has no authentication.
 
-**Claude Code**
-```bash
-claude mcp add --transport http sharkmcp http://127.0.0.1:8765/mcp
+Some clients' `mcp add` shortcuts reject plain HTTP. Paste the config entry
+directly instead.
+
+**Claude Code** — `.mcp.json` in the project, or `~/.claude.json`:
+
+```json
+{
+  "mcpServers": {
+    "sharkmcp": {
+      "type": "http",
+      "url": "http://127.0.0.1:8765/mcp"
+    }
+  }
+}
 ```
 
-**Codex**
-```bash
-codex mcp add sharkmcp --url http://127.0.0.1:8765/mcp
+**Codex** — `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.sharkmcp]
+url = "http://127.0.0.1:8765/mcp"
 ```
 
-**OpenCode**
-```bash
-opencode mcp add sharkmcp --url http://127.0.0.1:8765/mcp
+**OpenCode 2** — `~/.config/opencode/opencode.json`:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "sharkmcp": {
+        "type": "remote",
+        "url": "http://127.0.0.1:8765/mcp",
+        "oauth": false
+      }
+    }
+  }
+}
 ```
 
 ## License
