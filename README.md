@@ -106,6 +106,22 @@ publishes all five jars twice: on the `latest` release, which is replaced every
 build, and on `v<version>` from `stonecutter.properties.toml`, which is
 created once per version. Pushing a `v*` tag publishes that tag on its own.
 
+## Publish to Modrinth
+
+The publish script uploads one Modrinth version per built jar and skips version
+numbers that already exist. It reads the token from `MODRINTH_TOKEN`,
+`.modrinth-token`, or `~/.config/sharkmcp/modrinth-token`.
+
+```
+node scripts/publish-modrinth.mjs             # upload missing versions
+node scripts/publish-modrinth.mjs --dry-run   # show what would be uploaded
+node scripts/publish-modrinth.mjs --sync-project
+```
+
+`--sync-project` also updates the Modrinth project page from this README.
+GitHub Actions runs the upload on every push to `main` and on `v*` tags; the
+token is stored in the `MODRINTH_TOKEN` repository secret.
+
 ## License
 
 [MIT](LICENSE) © Snake Studios

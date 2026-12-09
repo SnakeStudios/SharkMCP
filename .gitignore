@@ -13,3 +13,4 @@ out/
 .settings/
 bin/
 remappedSrc/
+.modrinth-token

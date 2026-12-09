@@ -49,3 +49,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "${GITHUB_REF_NAME}" build/libs/*/*.jar --title "${GITHUB_REF_NAME}" --notes "Built from ${GITHUB_SHA}."
+
+      - name: Publish to Modrinth
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: node scripts/publish-modrinth.mjs
