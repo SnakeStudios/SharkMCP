@@ -1,8 +1,8 @@
 {
 	"schemaVersion": 1,
-	"id": "sharkmcp",
+	"id": "${id}",
 	"version": "${version}",
-	"name": "SharkMCP",
+	"name": "${name}",
 	"description": "Local MCP server so an AI can see and control this Minecraft client.",
 	"authors": ["Snake Studios"],
 	"contact": {
@@ -21,9 +21,9 @@
 		}
 	],
 	"depends": {
-		"fabricloader": ">=0.20.1",
-		"minecraft": "~1.21.11",
-		"java": ">=21",
+		"fabricloader": ">=${loader}",
+		"minecraft": "${minecraft}",
+		"java": ">=${java}",
 		"fabric-api": "*"
 	}
 }

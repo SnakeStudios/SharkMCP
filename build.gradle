@@ -1,47 +1,64 @@
 plugins {
-	id 'net.fabricmc.fabric-loom-remap' version '1.19.3'
+	id 'dev.kikugie.loom-back-compat'
 }
 
-version = project.mod_version
-group = project.maven_group
+version = "${sc.properties.get('mod.version')}+${sc.current.version}"
+group = sc.properties.get('mod.group')
+base.archivesName = sc.properties.get('mod.id')
+
+def modern = sc.current.parsed.matches('>=26.1')
+def javaVersion = modern ? JavaVersion.VERSION_25 : JavaVersion.VERSION_21
+def javaMajor = javaVersion.majorVersion as int
+
+dependencies {
+	minecraft "com.mojang:minecraft:${sc.current.version}"
+	loomx.applyMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${sc.properties.get('deps.fabric_loader')}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${sc.properties.get('deps.fabric_api')}"
+	testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
+}
 
 loom {
 	splitEnvironmentSourceSets()
-
 	mods {
 		sharkmcp {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
 	}
-}
-
-dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-
-	testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
-	testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
-}
-
-tasks.named("test") {
-	useJUnitPlatform()
-}
-
-processResources {
-	inputs.property "version", project.version
-	filesMatching("fabric.mod.json") {
-		expand "version": project.version
-	}
-}
-
-tasks.withType(JavaCompile).configureEach {
-	it.options.release = 21
+	fabricModJsonPath = rootProject.file('src/main/resources/fabric.mod.json')
 }
 
 java {
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
+	sourceCompatibility = javaVersion
+	targetCompatibility = javaVersion
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = javaMajor
+}
+
+tasks.withType(org.gradle.language.jvm.tasks.ProcessResources).configureEach {
+	def props = [
+		id       : sc.properties.get('mod.id'),
+		name     : sc.properties.get('mod.name'),
+		version  : sc.properties.get('mod.version'),
+		minecraft: sc.properties.get('mod.mc_compat'),
+		java     : javaMajor,
+		loader   : sc.properties.get('deps.fabric_loader')
+	]
+	inputs.properties(props)
+	filesMatching('fabric.mod.json') { expand(props) }
+	filesMatching('*.mixins.json') { expand(java: javaMajor) }
+}
+
+tasks.named('test') { useJUnitPlatform() }
+
+tasks.register('buildAndCollect', Copy) {
+	group = 'build'
+	description = 'Builds the mod jar and copies it to build/libs/<version>/'
+	inputs.property('version', sc.properties.get('mod.version'))
+	from loomx.modJar.flatMap { it.archiveFile }
+	into rootProject.layout.buildDirectory.dir("libs/${sc.properties.get('mod.version')}")
 }

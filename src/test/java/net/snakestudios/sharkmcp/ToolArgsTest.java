@@ -73,6 +73,14 @@ class ToolArgsTest {
 					assertFalse(properties.getAsJsonObject("seconds").has("default"));
 				}
 				case "hotbar" -> assertTrue(properties.has("slot"));
+				case "move_item" -> {
+					assertTrue(properties.has("from") && properties.has("to") && properties.has("count"));
+					assertFalse(properties.getAsJsonObject("from").has("default"));
+				}
+				case "click_slot" -> {
+					assertTrue(properties.has("slot") && properties.has("action") && properties.has("button"));
+					assertFalse(properties.getAsJsonObject("slot").has("default"));
+				}
 				case "chat" -> assertTrue(properties.has("message"));
 				case "command" -> assertTrue(properties.has("command"));
 				case "connect" -> assertTrue(properties.has("address"));
@@ -83,6 +91,55 @@ class ToolArgsTest {
 				default -> assertTrue(properties.size() >= 0);
 			}
 		}
+	}
+
+	@Test
+	void moveItemSchemaRequiresFromAndAdvertisesToAndCount() {
+		JsonObject tools = JsonParser.parseString(McpServer.respond(
+				"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}")).getAsJsonObject().getAsJsonObject("result");
+		JsonObject schema = null;
+		for (var tool : tools.getAsJsonArray("tools")) {
+			JsonObject entry = tool.getAsJsonObject();
+			if ("move_item".equals(entry.get("name").getAsString())) {
+				schema = entry.getAsJsonObject("inputSchema");
+			}
+		}
+		assertTrue(schema != null);
+		JsonObject properties = schema.getAsJsonObject("properties");
+		assertTrue(properties.has("from"));
+		assertTrue(properties.has("to"));
+		assertTrue(properties.has("count"));
+		assertEquals("number", properties.getAsJsonObject("from").get("type").getAsString());
+		assertFalse(properties.getAsJsonObject("from").has("default"));
+		assertTrue(schema.has("required"));
+		assertEquals(1, schema.getAsJsonArray("required").size());
+		assertEquals("from", schema.getAsJsonArray("required").get(0).getAsString());
+		assertEquals("missing from", fail("reqInt", args("{}"), "from"));
+	}
+
+	@Test
+	void clickSlotSchemaRequiresSlotAndAdvertisesActions() {
+		JsonObject tools = JsonParser.parseString(McpServer.respond(
+				"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}")).getAsJsonObject().getAsJsonObject("result");
+		JsonObject schema = null;
+		for (var tool : tools.getAsJsonArray("tools")) {
+			JsonObject entry = tool.getAsJsonObject();
+			if ("click_slot".equals(entry.get("name").getAsString())) {
+				schema = entry.getAsJsonObject("inputSchema");
+			}
+		}
+		assertTrue(schema != null);
+		JsonObject properties = schema.getAsJsonObject("properties");
+		assertTrue(properties.has("slot"));
+		assertTrue(properties.has("action"));
+		assertTrue(properties.has("button"));
+		assertTrue(properties.has("syncId"));
+		assertTrue(properties.has("revision"));
+		assertEquals("number", properties.getAsJsonObject("slot").get("type").getAsString());
+		assertTrue(schema.has("required"));
+		assertEquals(1, schema.getAsJsonArray("required").size());
+		assertEquals("slot", schema.getAsJsonArray("required").get(0).getAsString());
+		assertEquals("missing slot", fail("reqInt", args("{}"), "slot"));
 	}
 
 	private static JsonObject args(String json) {

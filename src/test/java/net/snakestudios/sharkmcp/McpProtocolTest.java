@@ -21,10 +21,13 @@ class McpProtocolTest {
 		JsonObject result = ok(call("initialize", "{\"protocolVersion\":\"2025-06-18\"}"));
 		assertEquals("2025-06-18", result.get("protocolVersion").getAsString());
 		assertEquals("sharkmcp", result.getAsJsonObject("serverInfo").get("name").getAsString());
-		assertEquals("1.0.2", result.getAsJsonObject("serverInfo").get("version").getAsString());
+		assertEquals("1.1.0", result.getAsJsonObject("serverInfo").get("version").getAsString());
 		assertFalse(result.getAsJsonObject("capabilities").getAsJsonObject("tools").get("listChanged").getAsBoolean());
 		assertTrue(result.get("instructions").getAsString().contains("screenshot"));
 		assertTrue(result.get("instructions").getAsString().contains("get_inventory"));
+		assertTrue(result.get("instructions").getAsString().contains("move_item"));
+		assertTrue(result.get("instructions").getAsString().contains("click_slot"));
+		assertTrue(result.get("instructions").getAsString().contains("detail"));
 	}
 
 	@Test
@@ -44,7 +47,7 @@ class McpProtocolTest {
 			assertEquals("object", entry.getAsJsonObject("inputSchema").get("type").getAsString());
 		}
 		assertEquals(McpServer.TOOLS, names);
-		assertEquals(22, names.size());
+		assertEquals(24, names.size());
 	}
 
 	@Test
@@ -61,15 +64,27 @@ class McpProtocolTest {
 	void getInventoryDescriptionPushesModelsAwayFromScreenshots() {
 		JsonArray tools = ok(call("tools/list", null)).getAsJsonArray("tools");
 		JsonObject inventory = null;
+		JsonObject moveItem = null;
+		JsonObject clickSlot = null;
 		for (JsonElement tool : tools) {
 			JsonObject entry = tool.getAsJsonObject();
 			if ("get_inventory".equals(entry.get("name").getAsString())) inventory = entry;
+			if ("move_item".equals(entry.get("name").getAsString())) moveItem = entry;
+			if ("click_slot".equals(entry.get("name").getAsString())) clickSlot = entry;
 		}
 		assertTrue(inventory != null);
 		String description = inventory.get("description").getAsString();
 		assertTrue(description.contains("instead of screenshot"));
 		assertTrue(description.contains("openContainer"));
 		assertTrue(description.contains("NBT"));
+		assertTrue(description.contains("screenSlot"));
+		assertTrue(description.contains("capacity"));
+		assertTrue(description.contains("detail"));
+		assertTrue(description.contains("move_item"));
+		assertTrue(moveItem != null);
+		assertTrue(moveItem.get("description").getAsString().contains("screenSlot"));
+		assertTrue(clickSlot != null);
+		assertTrue(clickSlot.get("description").getAsString().contains("move_item"));
 	}
 
 	@Test

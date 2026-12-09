@@ -79,6 +79,13 @@ public final class ActionQueue implements AutoCloseable {
 		return cancel;
 	}
 
+	/** Number of jobs waiting for the worker. Used by tests and diagnostics. */
+	int waiting() {
+		synchronized (lock) {
+			return jobs.size();
+		}
+	}
+
 	private void run() {
 		while (!closed) {
 			Job job;

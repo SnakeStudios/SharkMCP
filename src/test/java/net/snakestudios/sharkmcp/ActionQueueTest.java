@@ -189,7 +189,9 @@ class ActionQueueTest {
 					}
 				}));
 			}
-			Thread.sleep(80);
+			long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+			while (queue.waiting() < 32 && System.nanoTime() < deadline) Thread.sleep(10);
+			assertEquals(32, queue.waiting());
 			IllegalStateException full = assertThrows(IllegalStateException.class, () -> queue.enqueue(() -> "overflow"));
 			assertTrue(full.getMessage().contains("full"));
 			release.countDown();
